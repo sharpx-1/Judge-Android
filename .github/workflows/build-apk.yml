@@ -18,8 +18,8 @@ jobs:
         run: |
           if [ -f pubspec.yaml ]; then
             echo "path=." >> "$GITHUB_OUTPUT"
-          elif [ -f Judge-Android/pubspec.yaml ]; then
-            echo "path=Judge-Android" >> "$GITHUB_OUTPUT"
+          elif [ -f judge_android/pubspec.yaml ]; then
+            echo "path=judge_android" >> "$GITHUB_OUTPUT"
           else
             echo "Flutter project not found"
             find . -maxdepth 4 -name pubspec.yaml

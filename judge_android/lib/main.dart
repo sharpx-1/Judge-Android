@@ -175,7 +175,27 @@ class _ScoringPageState extends State<ScoringPage> {
     final name = await showDialog<String>(context: context, builder: (ctx) => AlertDialog(title: const Text('Νέος αθλητής'), content: TextField(controller: controller, decoration: const InputDecoration(labelText: 'Όνομα αθλητή (προαιρετικό)')), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ακύρωση')), ElevatedButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Έναρξη'))]));
     if (name != null) setState(() { athlete = name; counts.clear(); history.clear(); });
   }
-  void _showResult() => Navigator.push(context, MaterialPageRoute(builder: (_) => ResultPage(athlete: athlete, total: total, historyCount: history.length, penalties: penalties, counts: {for (final p in penalties) p.name: count(p)}))).then((_) => setState(() {}));
+  void _showResult() => Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (_) => ResultPage(
+      athlete: athlete,
+      total: total,
+      historyCount: history.length,
+      penalties: penalties,
+      counts: {
+        for (final p in penalties) p.name: count(p),
+      },
+      onNextAthlete: () {
+        setState(() {
+          counts.clear();
+          history.clear();
+          athlete = '';
+        });
+      },
+    ),
+  ),
+).then((_) => setState(() {}));
 }
 
 class _PenaltyTile extends StatelessWidget {
@@ -208,8 +228,18 @@ class _PenaltyEditorState extends State<PenaltyEditor> {
   @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Λίστα ποινών'), leading: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Τέλος')), actions: [IconButton(onPressed: () => edit(), icon: const Icon(Icons.add), tooltip: 'Προσθήκη ποινής')]), body: ListView.builder(itemCount: widget.penalties.length, itemBuilder: (ctx, i) { final p = widget.penalties[i]; return Dismissible(key: ObjectKey(p), direction: DismissDirection.endToStart, background: Container(color: accentColor, alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), child: const Icon(Icons.delete)), onDismissed: (_) async { setState(() => widget.penalties.remove(p)); await widget.onSave(); }, child: ListTile(title: Text(p.name), subtitle: Text(p.category, style: const TextStyle(color: goldColor)), trailing: Text('−${points(p.value)}', style: const TextStyle(color: accentColor, fontWeight: FontWeight.bold)), onTap: () => edit(p))); }));
 }
 
-class ResultPage extends StatelessWidget {
-  const ResultPage({super.key, required this.athlete, required this.total, required this.historyCount, required this.penalties, required this.counts});
+class ResultPage extends StatelessWidget { 
+const ResultPage({
+  super.key,
+  required this.athlete,
+  required this.total,
+  required this.historyCount,
+  required this.penalties,
+  required this.counts,
+  required this.onNextAthlete,
+});
+
+  final VoidCallback onNextAthlete;
   final String athlete; final double total; final int historyCount; final List<Penalty> penalties; final Map<String, int> counts;
   @override
   Widget build(BuildContext context) {
@@ -293,7 +323,10 @@ class ResultPage extends StatelessWidget {
                         backgroundColor: accentColor,
                       ),
                       onPressed: () =>
-                          Navigator.popUntil(context, (r) => r.isFirst),
+                          onPressed: () {
+                            onNextAthlete();
+                            Navigator.pop(context);
+                      },
                       child: const Text('ΕΠΟΜΕΝΟΣ ΑΘΛΗΤΗΣ'),
                     ),
                   ),

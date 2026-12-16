@@ -12,17 +12,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Find Flutter project
+        id: project
+        shell: bash
+        run: |
+          if [ -f pubspec.yaml ]; then
+            echo "path=." >> "$GITHUB_OUTPUT"
+          elif [ -f Judge-Android/pubspec.yaml ]; then
+            echo "path=Judge-Android" >> "$GITHUB_OUTPUT"
+          else
+            echo "Flutter project not found"
+            find . -maxdepth 4 -name pubspec.yaml
+            exit 1
+          fi
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
-      - run: flutter pub get
+      - name: Get dependencies
+        working-directory: ${{ steps.project.outputs.path }}
+        run: flutter pub get
 
-      - run: flutter create . --platforms=android --project-name=judge_android
+      - name: Create Android platform
+        working-directory: ${{ steps.project.outputs.path }}
+        run: flutter create . --platforms=android --project-name=judge_android
 
-      - run: flutter build apk --release
+      - name: Build APK
+        working-directory: ${{ steps.project.outputs.path }}
+        run: flutter build apk --release
 
       - uses: actions/upload-artifact@v4
         with:
           name: Judge-Android-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ steps.project.outputs.path }}/build/app/outputs/flutter-apk/app-release.apk

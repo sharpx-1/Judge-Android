@@ -322,10 +322,9 @@ const ResultPage({
                       style: ElevatedButton.styleFrom(
                         backgroundColor: accentColor,
                       ),
-                      onPressed: () =>
-                          onPressed: () {
-                            onNextAthlete();
-                            Navigator.pop(context);
+                      onPressed: () {
+                        onNextAthlete();
+                        Navigator.pop(context);
                       },
                       child: const Text('ΕΠΟΜΕΝΟΣ ΑΘΛΗΤΗΣ'),
                     ),

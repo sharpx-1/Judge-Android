@@ -138,7 +138,34 @@ class _ScoringPageState extends State<ScoringPage> {
             ]))),
           ])));
         })),
-        SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(10, 4, 10, 8), child: SizedBox(width: double.infinity, height: 42, child: ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: accentColor, foregroundColor: textColor, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), onPressed: _showResult, icon: const Icon(Icons.verified), label: const Text('ΤΕΛΟΣ', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2))))),
+        SafeArea(
+  top: false,
+  child: Padding(
+    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+    child: SizedBox(
+      width: double.infinity,
+      height: 42,
+      child: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: accentColor,
+          foregroundColor: textColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        onPressed: _showResult,
+        icon: const Icon(Icons.verified),
+        label: const Text(
+          'ΤΕΛΟΣ',
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            letterSpacing: 2,
+          ),
+        ),
+      ),
+    ),
+  ),
+),
       ]),
     );
   }
@@ -184,5 +211,98 @@ class _PenaltyEditorState extends State<PenaltyEditor> {
 class ResultPage extends StatelessWidget {
   const ResultPage({super.key, required this.athlete, required this.total, required this.historyCount, required this.penalties, required this.counts});
   final String athlete; final double total; final int historyCount; final List<Penalty> penalties; final Map<String, int> counts;
-  @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Αποτέλεσμα')), body: Column(children: [const SizedBox(height: 24), Text(athlete.isEmpty ? 'ΤΕΛΙΚΗ ΕΚΠΤΩΣΗ' : athlete.toUpperCase(), style: const TextStyle(color: goldColor, fontWeight: FontWeight.bold, letterSpacing: 2)), const SizedBox(height: 20), Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(border: Border.all(color: accentColor, width: 4), borderRadius: BorderRadius.circular(12)), child: Column(children: [Text('−${points(total)}', style: const TextStyle(color: accentColor, fontSize: 58, fontWeight: FontWeight.w900)), Text('$historyCount ${historyCount == 1 ? 'ΠΟΙΝΗ' : 'ΠΟΙΝΕΣ'}')])) , const SizedBox(height: 16), Expanded(child: ListView(children: [for (final p in penalties.where((p) => (counts[p.name] ?? 0) > 0)) ListTile(title: Text(p.name), leading: Text('${counts[p.name]}×', style: const TextStyle(color: goldColor, fontWeight: FontWeight.bold)), trailing: Text('−${points((counts[p.name] ?? 0) * p.value)}', style: const TextStyle(color: accentColor)))])), SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Πίσω'))), const SizedBox(width: 10), Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: accentColor), onPressed: () => Navigator.popUntil(context, (r) => r.isFirst), child: const Text('ΕΠΟΜΕΝΟΣ ΑΘΛΗΤΗΣ')))]))]));
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Αποτέλεσμα'),
+      ),
+      body: Column(
+        children: [
+          const SizedBox(height: 24),
+          Text(
+            athlete.isEmpty ? 'ΤΕΛΙΚΗ ΕΚΠΤΩΣΗ' : athlete.toUpperCase(),
+            style: const TextStyle(
+              color: goldColor,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              border: Border.all(color: accentColor, width: 4),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  '−${points(total)}',
+                  style: const TextStyle(
+                    color: accentColor,
+                    fontSize: 58,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  '$historyCount ${historyCount == 1 ? 'ΠΟΙΝΗ' : 'ΠΟΙΝΕΣ'}',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: ListView(
+              children: [
+                for (final p in penalties.where(
+                  (p) => (counts[p.name] ?? 0) > 0,
+                ))
+                  ListTile(
+                    title: Text(p.name),
+                    leading: Text(
+                      '${counts[p.name]}×',
+                      style: const TextStyle(
+                        color: goldColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    trailing: Text(
+                      '−${points((counts[p.name] ?? 0) * p.value)}',
+                      style: const TextStyle(color: accentColor),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Πίσω'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: accentColor,
+                      ),
+                      onPressed: () =>
+                          Navigator.popUntil(context, (r) => r.isFirst),
+                      child: const Text('ΕΠΟΜΕΝΟΣ ΑΘΛΗΤΗΣ'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
